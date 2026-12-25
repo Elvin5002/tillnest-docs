@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tillnest 1.0.0 documentation</title><style>
+:root{--bg:#fff;--fg:#1d2433;--muted:#5b6475;--line:#e3e6ec;--accent:#0f766e;--code:#f4f6fa}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--fg:#e7eaf0;--muted:#a3abba;--line:#2a303c;--accent:#2dd4bf;--code:#1c212b}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+nav{position:fixed;top:0;left:0;bottom:0;width:260px;overflow:auto;padding:24px;border-right:1px solid var(--line)}
+nav h1{font-size:20px;margin:0 0 4px}nav p{margin:0 0 16px;color:var(--muted);font-size:14px}
+nav a{display:block;padding:4px 0;color:var(--fg);text-decoration:none}nav a:hover{color:var(--accent)}nav a.sub{padding-left:14px;font-size:14px;color:var(--muted)}
+main{margin-left:260px;padding:32px 48px;max-width:980px}
+h2{margin-top:56px;padding-top:16px;border-top:1px solid var(--line)}section:first-child h2{margin-top:0;border:0}
+a{color:var(--accent)}code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 16px;border-radius:8px;overflow:auto}pre code{padding:0}
+.table{overflow:auto}table{border-collapse:collapse;margin:12px 0;width:100%}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+main p img{width:200px;max-width:31%;margin:6px 8px 6px 0;border-radius:14px;border:1px solid var(--line);vertical-align:top}
+@media (max-width:800px){nav{position:static;width:auto;border:0;border-bottom:1px solid var(--line)}main{margin:0;padding:20px}}
+</style></head>
+<body><nav><h1>Tillnest</h1><p>Documentation, version 1.0.0</p><a href="#overview">Overview</a><a href="#documentation">Documentation</a><a class="sub" href="#documentation-1-requirements">1. Requirements</a><a class="sub" href="#documentation-2-installation">2. Installation</a><a class="sub" href="#documentation-3-firebase-setup">3. Firebase setup</a><a class="sub" href="#documentation-4-android-release-signing">4. Android release signing</a><a class="sub" href="#documentation-5-building">5. Building</a><a class="sub" href="#documentation-6-configuration-and-customization">6. Configuration and customization</a><a class="sub" href="#documentation-7-user-guide">7. User guide</a><a class="sub" href="#documentation-8-troubleshooting">8. Troubleshooting</a><a class="sub" href="#documentation-9-known-limits-of-version-1">9. Known limits of version 1</a><a href="#third-party">Third-party parts</a><a href="#ai-disclosure">AI disclosure</a><a href="#changelog">Changelog</a></nav>
+<main><section><h2 id="overview">Tillnest</h2>
+<p>Offline-first point of sale for small shops on Android, iOS and the web. Flutter source code with Firebase as the only server.</p>
+<h3 id="overview-features">Features</h3>
+<ul><li>
+Sell with product grid, search, barcode scan, discounts, taxes, split payments and parked sales
+</li><li>
+PDF receipts to share, save or print
+</li><li>
+Refunds, shifts with cash count, customers
+</li><li>
+Products with variants, CSV import, stock levels and movements
+</li><li>
+Reports with CSV and PDF export
+</li><li>
+Owner, Manager and Cashier roles, checked by Firestore rules
+</li><li>
+Backup and restore
+</li><li>
+Light and dark themes, phone and tablet layouts
+</li><li>
+English texts, ready for more languages
+</li></ul>
+<p>The app records payments; it does not process cards. It is made for shops of about 60-100 sales a day. It was tested on emulators and simulators only, not on real devices.</p>
+<p>Firebase and other third-party services have their own costs, which you pay.</p>
+<h3 id="overview-quick-start">Quick start</h3>
+<p>You need Flutter 3.38.5 or newer (Dart ^3.10.4), Android Studio, and Xcode for iOS.</p>
+<pre><code>cd Tillnest
+flutter pub get
+# edit app_config.yaml (name, package id, colours, logo)
+dart run tool/configure.dart
+flutterfire configure
+(cd firebase &amp;&amp; firebase deploy --only firestore --project YOUR_PROJECT_ID)
+flutter run</code></pre>
+<p>Also switch on Email/Password sign-in and create the Firestore database. See <code>documentation.md</code> for the full setup, signing, builds and known limits.</p>
+<p>Try it without Firebase: <code>flutter run --dart-define=FAKE_DATA=true</code>.</p>
+<h3 id="overview-more-files">More files</h3>
+<ul><li>
+<code>documentation.md</code>: setup, customization, user guide, troubleshooting, known limits
+</li><li>
+<code>CHANGELOG.md</code>: versions
+</li><li>
+<code>THIRD_PARTY.md</code>: licences of the parts used
+</li></ul></section><section><h2 id="documentation">Tillnest documentation (version 1.0.0)</h2>
+<p>Tillnest is an offline-first point of sale for small shops on Android, iOS and the web. It is a Flutter app with Firebase (Authentication, Cloud Firestore, App Check) as the only server. It sells without internet and uploads later.</p>
+<p>All commands below run in the <code>Tillnest</code> folder of the download unless another folder is named.</p>
+<p><strong>Third-party costs are yours.</strong> Firebase (and Google services linked to it), app store accounts and web hosting are billed by their providers under their own terms. You, the buyer, are responsible for all of these costs. Check the current Firebase prices before you use the app in a shop.</p>
+<h3 id="documentation-1-requirements">1. Requirements</h3>
+<div class="table"><table><thead><tr><th>Tool</th><th>Version</th></tr></thead><tbody><tr><td>Flutter</td><td>3.38.5 or newer (<code>pubspec.yaml</code>: <code>&gt;=3.38.5</code>). The package versions are pinned and were chosen for 3.38.5. Newer Flutter versions were not tested.</td></tr><tr><td>Dart</td><td><code>^3.10.4</code> (comes with Flutter)</td></tr><tr><td>Android Studio</td><td>A recent version with Android SDK 36 and JDK 17. The app uses <code>minSdk 24</code>, <code>targetSdk 36</code>, Android Gradle Plugin 8.11.1 and Kotlin 2.3.21</td></tr><tr><td>Xcode (iOS, on a Mac)</td><td>A version that works with your Flutter version, plus CocoaPods. The app needs iOS 15.0 or newer. The oldest Xcode version that works was not tested.</td></tr><tr><td>Firebase</td><td>A Google account, the Firebase CLI and the FlutterFire CLI</td></tr></tbody></table></div>
+<p>The app is designed with the free Firebase plan (Spark) in mind, but its use of that plan was not measured in a real shop. Watch your usage and see Firebase's current free limits.</p>
+<h3 id="documentation-2-installation">2. Installation</h3>
+<ol><li>
+Unzip the source code.
+</li><li>
+Run <code>flutter doctor</code> and fix what it reports.
+</li><li>
+In <code>Tillnest</code>, run <code>flutter pub get</code>.
+</li><li>
+Set your own name and package id in <code>app_config.yaml</code>, then run <code>dart run tool/configure.dart</code> (section 6). Do this <strong>before</strong> the Firebase setup, because Firebase registers your package id.
+</li><li>
+Set up Firebase (section 3).
+</li><li>
+Run <code>flutter run</code>.
+</li></ol>
+<p>To try the app without Firebase, run <code>flutter run --dart-define=FAKE_DATA=true</code>. It opens signed in on a made-up shop with sample sales. Selling, refunds, shifts, products and reports work, nothing is saved when the app closes, and backup, restore and joining a shop do not work. Add <code>--dart-define=FAKE_ROLE=cashier</code> or <code>manager</code> to see another role. Do not use this mode for real selling.</p>
+<h3 id="documentation-3-firebase-setup">3. Firebase setup</h3>
+<p>The source code holds no Firebase values. Until you finish this section, the app shows "Firebase is not set up yet. Follow step 3 of the documentation."</p>
+<h4 id="documentation-3-1-create-the-project">3.1 Create the project</h4>
+<ol><li>
+Open the Firebase console and create a project.
+</li><li>
+Under <strong>Firestore Database</strong>, create the database in production mode. Choose the location with care: it cannot be changed later.
+</li></ol>
+<h4 id="documentation-3-2-authentication">3.2 Authentication</h4>
+<ol><li>
+Under <strong>Authentication &gt; Sign-in method</strong>, switch on <strong>Email/Password</strong> only. Keep <strong>Anonymous</strong> off. Otherwise anyone can try shop codes without an account.
+</li><li>
+Under <strong>Authentication &gt; Settings &gt; Password policy</strong>, set a minimum length of 8 and the mode <strong>Require</strong>. The app checks 8 characters, but without this step the server accepts 6.
+</li><li>
+Under <strong>Authentication &gt; Settings</strong>, check that <strong>Email enumeration protection</strong> is on.
+</li></ol>
+<h4 id="documentation-3-3-connect-the-app">3.3 Connect the app</h4>
+<pre><code>npm install -g firebase-tools
+firebase login
+dart pub global activate flutterfire_cli
+flutterfire configure --platforms=android,ios,web</code></pre>
+<p>Choose your project. This replaces <code>lib/firebase_options.dart</code> and adds <code>google-services.json</code> (Android) and <code>GoogleService-Info.plist</code> (iOS). Do not publish these files with your source code.</p>
+<h4 id="documentation-3-4-deploy-the-security-rules">3.4 Deploy the security rules</h4>
+<p>The rules are in <code>firebase/firestore.rules</code>. Run this inside the <code>firebase</code> folder:</p>
+<pre><code>cd firebase
+firebase deploy --only firestore --project YOUR_PROJECT_ID</code></pre>
+<p>Never leave the database in test mode. The rules are what keeps one shop's data away from other people. The full rule tests ran in the Firebase emulator. The app's main requests were also checked against a real Firebase test project.</p>
+<h4 id="documentation-3-5-app-check">3.5 App Check</h4>
+<p>App Check makes it harder for other programs to use your Firebase project. It protects only after you switch on <strong>enforce</strong>.</p>
+<div class="table"><table><thead><tr><th>Platform</th><th>Provider</th><th>What you do</th></tr></thead><tbody><tr><td>Android (release)</td><td>Play Integrity</td><td>Register the app under <strong>App Check</strong>, link the project in the Play Console, and add the SHA-256 of your signing key to the Firebase Android app. If you use Play App Signing, add that SHA-256 too.</td></tr><tr><td>iOS (release)</td><td>App Attest, DeviceCheck on older systems</td><td>Register the app under <strong>App Check</strong> and add the <strong>App Attest</strong> capability in Xcode.</td></tr><tr><td>Web</td><td>reCAPTCHA v3</td><td>Create a key for your own domain (do not add <code>localhost</code>). Register it in <strong>App Check</strong>, put the <strong>public site key</strong> in <code>recaptcha_site_key</code> in <code>app_config.yaml</code>, and run <code>dart run tool/configure.dart</code>. If the value is empty, App Check is off on the web.</td></tr><tr><td>Debug builds (Android, iOS)</td><td>Debug provider</td><td>Copy the debug token from the run log and register it in <strong>App Check</strong>. Never share the token.</td></tr></tbody></table></div>
+<p>Release the app first and watch the App Check numbers. Then enforce for <strong>Firestore</strong> and <strong>Authentication</strong>. Do not enforce on the web while <code>recaptcha_site_key</code> is empty. App Check was not tested with a real project.</p>
+<h4 id="documentation-3-6-optional-local-emulators-development">3.6 Optional: local emulators (development)</h4>
+<p><code>firebase/firebase.json</code> sets the Auth emulator to port 9099 and Firestore to 8380. Start them in the <code>firebase</code> folder with <code>firebase emulators:start --project YOUR_PROJECT_ID</code> (the same project id as in step 3.3), then run:</p>
+<pre><code>flutter run --dart-define=FIREBASE_EMULATOR_HOST=127.0.0.1</code></pre>
+<p>On the Android emulator use <code>10.0.2.2</code>. You still need step 3.3 first. App Check is off in this mode.</p>
+<h4 id="documentation-3-7-about-the-web-api-key-and-open-sign-up">3.7 About the web API key and open sign-up</h4>
+<p>The web API key is visible in every web app. It is not a secret; access is decided by sign-in, the rules and App Check. Do not add other Google services to this key.</p>
+<p>Anyone can create an account and an own shop in your Firebase project, and this uses your free limit. A signed-in stranger can also try shop codes; this shows only the shop and owner name and lets them send a join request that the Owner must approve. App Check helps with both.</p>
+<h3 id="documentation-4-android-release-signing">4. Android release signing</h3>
+<p>In the <code>android</code> folder:</p>
+<ol><li>
+Create a key once:
+<pre><code>keytool -genkey -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias release</code></pre>
+</li><li>
+Keep <code>release.jks</code> in <code>android</code>.
+</li><li>
+Copy <code>key.properties.example</code> to <code>key.properties</code> and enter your values:
+<pre><code>storeFile=release.jks
+storePassword=your-store-password
+keyAlias=release
+keyPassword=your-key-password</code></pre>
+</li><li>
+Back up both files and never share them. Without the key you cannot update your app.
+</li></ol>
+<p>Without <code>key.properties</code>, the release build is signed with the debug key, prints a warning and <strong>cannot be published</strong>.</p>
+<h3 id="documentation-5-building">5. Building</h3>
+<p>Set the version in <code>pubspec.yaml</code> (<code>version: 1.0.0+1</code>).</p>
+<div class="table"><table><thead><tr><th>Platform</th><th>Command</th><th>Notes</th></tr></thead><tbody><tr><td>Android (Play Store)</td><td><code>flutter build appbundle</code></td><td>Sign first (section 4)</td></tr><tr><td>Android (APK)</td><td><code>flutter build apk</code></td><td></td></tr><tr><td>iOS</td><td><code>flutter build ipa</code></td><td>First open <code>ios/Runner.xcworkspace</code> in Xcode, choose your team under Signing &amp; Capabilities, and add App Attest</td></tr><tr><td>Web</td><td><code>dart run tool/build_web.dart</code></td><td>Upload the <code>build/web</code> folder to your web server</td></tr></tbody></table></div>
+<p>Always build the web app with <code>tool/build_web.dart</code>. Plain <code>flutter build web</code> leaves out the part that lets the app start without internet. Options for <code>flutter build web</code> can be added after the command. Serve the web app over HTTPS; browsers need it for the camera and for offline start. Hosting in a sub-folder with <code>--base-href</code> was not tested.</p>
+<p>The web app works in <strong>one tab at a time</strong>. A second tab shows a "Use here" page.</p>
+<h3 id="documentation-6-configuration-and-customization">6. Configuration and customization</h3>
+<h4 id="documentation-6-1-app-config-yaml">6.1 <code>app_config.yaml</code></h4>
+<p>Edit this file, then run <code>dart run tool/configure.dart</code>. The tool checks all values and changes nothing if one is wrong.</p>
+<div class="table"><table><thead><tr><th>Setting</th><th>Meaning</th></tr></thead><tbody><tr><td><code>app_name</code></td><td>Name under the icon, in the window title, PDFs and file names (1-30 characters)</td></tr><tr><td><code>package_id</code></td><td>Your app id, for example <code>com.example.cornertill</code>. Small letters, digits and dots. It cannot change after the first store release</td></tr><tr><td><code>colors.light</code> / <code>colors.dark</code></td><td><code>primary</code> (main colour) and <code>on_primary</code> (text on it), as <code>&quot;#RRGGBB&quot;</code>. The tool warns if the contrast is below 4.5:1</td></tr><tr><td><code>logo</code></td><td>Square PNG, at least 1024 x 1024 (default <code>branding/logo.png</code>)</td></tr><tr><td><code>launcher_icon</code></td><td>Square PNG, at least 1024 x 1024, no transparency (default <code>branding/icon.png</code>). The tool makes all icon sizes</td></tr><tr><td><code>default_currency</code></td><td>ISO 4217 code, preselected when a shop is created</td></tr><tr><td><code>default_locale</code></td><td>First language and format of dates and numbers, for example <code>en</code>, <code>de</code>, <code>pt-BR</code></td></tr><tr><td><code>product_images</code></td><td>Keep <code>false</code>. Product photos are <strong>not available</strong> in version 1 and this setting has no effect</td></tr><tr><td><code>recaptcha_site_key</code></td><td>Public reCAPTCHA v3 key for App Check on the web</td></tr></tbody></table></div>
+<p>Do not edit the generated files (for example <code>lib/config/app_config.g.dart</code>) by hand.</p>
+<h4 id="documentation-6-2-colours-and-design-values">6.2 Colours and design values</h4>
+<p>The main colours come from <code>app_config.yaml</code>. Other colours are in <code>lib/theme/app_colors.dart</code>; sizes and spacing are in <code>lib/theme/design_values.dart</code>; radius and extra colours are in <code>lib/theme/tokens.g.dart</code>. Edit these files directly. Run <code>flutter test</code> after changes.</p>
+<h4 id="documentation-6-3-currencies">6.3 Currencies</h4>
+<p>The list of ISO 4217 currencies and their decimal places is in <code>lib/models/currencies.dart</code>. A shop chooses one currency at setup. Currency and decimal places cannot change after the first product or sale.</p>
+<h4 id="documentation-6-4-languages">6.4 Languages</h4>
+<p>Version 1 includes <strong>English only</strong>. Arabic and Hebrew fonts are bundled, but there are no Arabic or Hebrew translations.</p>
+<p>To add a language:</p>
+<ol><li>
+Copy <code>lib/l10n/app_en.arb</code> to <code>lib/l10n/app_&lt;language&gt;.arb</code> (for example <code>app_de.arb</code>).
+</li><li>
+Change <code>&quot;@@locale&quot;</code>, set <code>languageName</code> to the language's own name, and translate the values.
+</li><li>
+Run <code>flutter gen-l10n</code>.
+</li><li>
+For iOS, add the language code to <code>CFBundleLocalizations</code> in <code>ios/Runner/Info.plist</code> (it lists <code>en</code> only).
+</li></ol>
+<p>The language then appears under <strong>Settings &gt; Language</strong>. A missing language falls back to English. Right-to-left layout with a real translation and fonts for other scripts, such as Chinese, were not tested.</p>
+<h4 id="documentation-6-5-project-folders">6.5 Project folders</h4>
+<div class="table"><table><thead><tr><th>Folder</th><th>Content</th></tr></thead><tbody><tr><td><code>lib/app</code></td><td>Start, routes, navigation and the providers of all parts</td></tr><tr><td><code>lib/config</code></td><td>Values of <code>app_config.yaml</code> (<code>app_config.g.dart</code> is generated)</td></tr><tr><td><code>lib/models</code>, <code>lib/contracts</code></td><td>Records and interfaces, plain Dart</td></tr><tr><td><code>lib/domain</code></td><td>Money, tax, refund, stock, shift, report, CSV and backup rules, plain Dart</td></tr><tr><td><code>lib/data</code></td><td>Offline store, Firestore and device functions. The only folder that knows Firestore</td></tr><tr><td><code>lib/features</code></td><td>Screens, one folder per area</td></tr><tr><td><code>lib/widgets</code>, <code>lib/theme</code></td><td>Shared widgets, colours, icons and sizes</td></tr><tr><td><code>lib/l10n</code></td><td>All texts (<code>app_en.arb</code>); after a change run <code>flutter gen-l10n</code></td></tr><tr><td><code>lib/dev</code></td><td>In-memory parts for tests and the no-Firebase demo</td></tr><tr><td><code>firebase</code></td><td>Firestore security rules and emulator settings</td></tr><tr><td><code>test</code>, <code>integration_test</code></td><td>Unit, widget and device tests</td></tr></tbody></table></div>
+<p><code>test/architecture_test.dart</code> checks the folder rules.</p>
+<h3 id="documentation-7-user-guide">7. User guide</h3>
+<h4 id="documentation-7-1-first-start">7.1 First start</h4>
+<p><img src="images/10-more.png" alt="More menu" title="More menu" loading="lazy"> <img src="images/15-settings.png" alt="Settings" title="Settings" loading="lazy"></p>
+<ul><li>
+<strong>Create a shop:</strong> enter your account (name, email, password), then the shop name, optional logo, currency and decimal places, tax mode, tax label and rate, and receipt header and footer. You become the <strong>Owner</strong>.
+</li><li>
+<strong>Join a shop:</strong> choose "Join a shop with a code", enter the 6-character shop code and wait until the Owner approves you.
+</li><li>
+<strong>Forgot password:</strong> on the sign-in screen. A reset link is sent by email. This needs internet.
+</li></ul>
+<p>The bar has <strong>Sell, Sales, Products, Inventory, Reports, More</strong>. What you see depends on your role. On a phone, Inventory is under More. The sync chip shows whether you are online and how many changes are waiting.</p>
+<h4 id="documentation-7-2-sell">7.2 Sell</h4>
+<p><img src="images/01-sell.png" alt="Sell screen" title="Sell screen" loading="lazy"> <img src="images/02-cart.png" alt="Current sale" title="Current sale" loading="lazy"> <img src="images/03-payment.png" alt="Payment" title="Payment" loading="lazy"> <img src="images/04-receipt.png" alt="Sale completed" title="Sale completed" loading="lazy"> <img src="images/18-sell-dark.png" alt="Dark theme" title="Dark theme" loading="lazy"></p>
+<ul><li>
+Find products by category, by name or SKU, with the camera scanner, or with a USB or Bluetooth barcode scanner that types like a keyboard and ends with Enter. This was not tested with a real scanner.
+</li><li>
+Change quantities, add line or cart discounts (within your role's limit), and add a customer.
+</li><li>
+<strong>Park</strong> a sale and resume it later. Parked sales stay on that device only.
+</li><li>
+Take payment as Cash (with change), Card, Bank transfer or your own payment types, or <strong>split</strong> it. The app only <strong>records</strong> payments; it does not process cards.
+</li><li>
+On "Sale completed", share, save or print the PDF receipt. Direct Bluetooth or ESC/POS printers and cash drawers are not supported. On the web, save or print the file instead of sharing.
+</li></ul>
+<h4 id="documentation-7-3-sales-and-refunds">7.3 Sales and refunds</h4>
+<p><img src="images/05-sales.png" alt="Sales list" title="Sales list" loading="lazy"> <img src="images/06-sale.png" alt="Receipt" title="Receipt" loading="lazy"> <img src="images/17-refund.png" alt="Refund" title="Refund" loading="lazy"></p>
+<p>Open <strong>Sales</strong>, search by receipt number, customer or product, and open a sale. Choose <strong>Refund items</strong>, the quantities, whether to return items to stock, and the refund method. Cashiers have a refund limit per sale. For card refunds, return the money on your card terminal. The sales list can be exported.</p>
+<h4 id="documentation-7-4-shifts">7.4 Shifts</h4>
+<p><img src="images/13-shift.png" alt="Shift" title="Shift" loading="lazy"></p>
+<p>Under <strong>More &gt; Shift</strong>: open a shift with the starting cash, record cash in and cash out, then count the drawer and close the shift. The app shows expected cash, counted cash and the difference, and makes a shift report (PDF). A closed shift cannot be opened again. Sales that arrive later change the figures.</p>
+<h4 id="documentation-7-5-products-and-stock">7.5 Products and stock</h4>
+<p><img src="images/07-products.png" alt="Products" title="Products" loading="lazy"> <img src="images/16-product-edit.png" alt="Edit product" title="Edit product" loading="lazy"> <img src="images/11-inventory.png" alt="Inventory" title="Inventory" loading="lazy"></p>
+<ul><li>
+<strong>Products:</strong> name, price, cost, SKU, barcode, category (with a colour), tax rate, variants (up to 100), stock tracking and low-stock alert. Products can be hidden or deleted. A deleted product cannot be restored.
+</li><li>
+<strong>CSV import:</strong> download the sample, choose your file (UTF-8, at most 2,000 rows), match the columns and review. You can also export products.
+</li><li>
+<strong>Inventory:</strong> stock levels, low-stock list and stock movements. Use <strong>Receive stock</strong> or adjust stock with a reason (for example Received, Damaged, Correction). If two offline devices sell the last item, both sales are kept and stock can go below zero.
+</li></ul>
+<h4 id="documentation-7-6-customers">7.6 Customers</h4>
+<p><img src="images/12-customers.png" alt="Customers" title="Customers" loading="lazy"></p>
+<p>Under <strong>More &gt; Customers</strong>: name, phone, email, notes and purchase history. Cashiers can add and edit customers but not delete them.</p>
+<h4 id="documentation-7-7-reports-owner-and-manager">7.7 Reports (Owner and Manager)</h4>
+<p><img src="images/08-reports.png" alt="Reports" title="Reports" loading="lazy"> <img src="images/09-reports-more.png" alt="Payment types and top products" title="Payment types and top products" loading="lazy"> <img src="images/19-reports-dark.png" alt="Reports in the dark theme" title="Reports in the dark theme" loading="lazy"></p>
+<p>Net sales, number of sales, average sale, gross profit, sales by hour or day, top products, and sales by payment type, category and cashier, for today, yesterday, 7 days, 30 days or a custom period. Export as CSV or PDF. Older data needs internet the first time on a new device.</p>
+<h4 id="documentation-7-8-backup-and-restore-owner-only">7.8 Backup and restore (Owner only)</h4>
+<p>Under <strong>More &gt; Settings &gt; Backup and restore</strong>, export the whole shop to a file. You need internet.</p>
+<ul><li>
+The file is <strong>not encrypted</strong>. It contains customer data and product costs. Keep it safe.
+</li><li>
+Not in the file: passwords, sign-in data, staff emails, shop code, join requests, parked sales and product images. Sales still waiting on other devices are not included.
+</li><li>
+A backup can only be restored into a <strong>new, empty shop</strong>. The shop cannot be used until the restore is finished. If it stops, choose the same file again.
+</li><li>
+A restore writes every record again. On the free plan, Firebase limits writes per day, so a large restore can take more than one day.
+</li></ul>
+<h4 id="documentation-7-9-staff-and-devices-owner">7.9 Staff and devices (Owner)</h4>
+<p><img src="images/14-staff.png" alt="Staff and devices" title="Staff and devices" loading="lazy"></p>
+<p>Under <strong>More &gt; Staff and devices</strong>: copy or reset the shop code, approve or decline join requests (a new person starts as Cashier), change roles, set discount limits and the cashier refund limit, remove people, and rename or sign out devices.</p>
+<div class="table"><table><thead><tr><th>Role</th><th>Can use</th></tr></thead><tbody><tr><td>Owner</td><td>Everything, including staff, shop settings and backup</td></tr><tr><td>Manager</td><td>Sell, sales, products, inventory, reports, customers, shifts</td></tr><tr><td>Cashier</td><td>Sell, sales and refunds (within limits), customers, own shifts</td></tr></tbody></table></div>
+<p>Every role can change the appearance (light, dark, system) and language and see Sync and About. Shop, money and tax, receipt and payment type settings are for the Owner.</p>
+<p>A removed person's offline sales still upload for up to 30 days. Signing out a device deletes its parked sales.</p>
+<h4 id="documentation-7-10-working-offline">7.10 Working offline</h4>
+<p>Selling, refunds, stock and customers work offline and upload automatically. Internet is needed for first sign-in, creating or joining a shop, password reset, backup and restore, and some staff and shop changes.</p>
+<h3 id="documentation-8-troubleshooting">8. Troubleshooting</h3>
+<div class="table"><table><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody><tr><td>"Firebase is not set up yet"</td><td>Run <code>flutterfire configure</code> (3.3)</td></tr><tr><td>"app_config.yaml was changed"</td><td>Run <code>dart run tool/configure.dart</code></td></tr><tr><td>Settings tool says "Nothing was changed"</td><td>Fix the settings it names; it suggests the right key for typing mistakes</td></tr><tr><td>"Missing or insufficient permissions", or nothing uploads</td><td>Deploy the rules (3.4). Check App Check: register debug tokens, or switch enforcement off while you test</td></tr><tr><td>Sign-up or sign-in always fails</td><td>Switch on Email/Password (3.2). On the web, check the App Check key and domain</td></tr><tr><td>Release APK cannot be published</td><td>Add <code>android/key.properties</code> (section 4)</td></tr><tr><td>Camera does not scan</td><td>Allow camera access. On the web use HTTPS. Or type the barcode</td></tr><tr><td>Web app does not start offline</td><td>Build with <code>tool/build_web.dart</code>, open it once online, use HTTPS</td></tr><tr><td>Web shows "Use here"</td><td>The app is open in another tab</td></tr><tr><td>iOS build fails on signing</td><td>Choose your team in Xcode</td></tr><tr><td>iOS pod errors</td><td>In <code>ios</code>, run <code>pod install --repo-update</code></td></tr><tr><td>Changed texts do not show</td><td>Run <code>flutter gen-l10n</code></td></tr></tbody></table></div>
+<p>To check your changes, run <code>flutter analyze</code> and <code>flutter test</code>.</p>
+<h3 id="documentation-9-known-limits-of-version-1">9. Known limits of version 1</h3>
+<p><strong>Size of shop</strong></p>
+<ul><li>
+Made for shops of about 60-100 sales a day. With 27,000 sales in 90 days, the first load on a new device took about 2 minutes on the emulator.
+</li><li>
+On the web, the total stock value is not exact above about 90 trillion dollars.
+</li></ul>
+<p><strong>What was and was not tested</strong></p>
+<ul><li>
+Tests ran on the Android emulator, with the Firebase emulators, as unit and widget tests on a Mac, and early integration tests on the iOS simulator and in Chrome. There was no test on a real Android phone, iPhone or barcode scanner, and none in Firefox.
+</li><li>
+Manual test cases on real devices and browsers were not run. Only the most important automated cases were run on a device.
+</li><li>
+No test cuts the power or force-closes a real device during a sale.
+</li><li>
+The final two-device offline sync check and the full checks in Chrome, Safari and Firefox were not run.
+</li></ul>
+<p><strong>Behaviour to know</strong></p>
+<ul><li>
+The security rules cannot stop a signed-in staff member who uses a modified app from storing false sales, refunds or shifts, including a wrong staff name or receipt number on them. The app shows staff names from the staff list.
+</li><li>
+After the app restarts with several changes waiting, the server can in rare cases refuse one. A refused change stays visible on the Sync page; it is not dropped silently.
+</li><li>
+Device clocks are trusted. Keep them correct.
+</li><li>
+The app makes no claim to meet any country's fiscal or e-invoicing rules.
+</li><li>
+The release build is signed with the debug key until you add <code>android/key.properties</code> (section 4).
+</li></ul>
+<p><strong>Small visual points</strong></p>
+<ul><li>
+The parked-sales badge is small, the camera scanner has a simple viewfinder, "Share receipt" can wrap on tablets, and a few spacing details differ between screens.
+</li></ul>
+<p><strong>Not included:</strong> card payment processing, receipt printers and cash drawers, product photos, multiple branches, desktop builds, languages other than English.</p></section><section><h2 id="third-party">Third-party parts</h2>
+<p>Direct dependencies in <code>pubspec.yaml</code>. Licences were read on 2026-12-23 from the LICENSE files of the installed packages.</p>
+<h3 id="third-party-app-packages">App packages</h3>
+<div class="table"><table><thead><tr><th>Package</th><th>Version</th><th>Licence</th><th>Used for</th></tr></thead><tbody><tr><td>flutter (SDK)</td><td>SDK</td><td>BSD 3-Clause</td><td>Framework</td></tr><tr><td>flutter_localizations (SDK)</td><td>SDK</td><td>BSD 3-Clause (Flutter licence)</td><td>Translations</td></tr><tr><td>intl</td><td>0.20.2</td><td>BSD 3-Clause</td><td>Dates and numbers</td></tr><tr><td>flutter_riverpod</td><td>3.3.2</td><td>MIT</td><td>State</td></tr><tr><td>go_router</td><td>17.5.0</td><td>BSD 3-Clause</td><td>Navigation</td></tr><tr><td>firebase_core</td><td>5.1.0</td><td>BSD 3-Clause</td><td>Firebase</td></tr><tr><td>firebase_auth</td><td>7.0.1</td><td>BSD 3-Clause</td><td>Sign-in</td></tr><tr><td>cloud_firestore</td><td>7.1.0</td><td>BSD 3-Clause</td><td>Shop data</td></tr><tr><td>firebase_app_check</td><td>0.5.1</td><td>BSD 3-Clause</td><td>App Check</td></tr><tr><td>firebase_storage</td><td>14.0.1</td><td>BSD 3-Clause</td><td>Not used by the app code (kept for a possible later use)</td></tr><tr><td>sembast</td><td>3.8.6</td><td>BSD 3-Clause</td><td>Local store</td></tr><tr><td>sembast_web</td><td>2.4.4+1</td><td>BSD 3-Clause</td><td>Local store in the browser</td></tr><tr><td>path_provider</td><td>2.1.6</td><td>BSD 3-Clause</td><td>Local folders</td></tr><tr><td>mobile_scanner</td><td>7.5.1</td><td>BSD 3-Clause</td><td>Barcode scanner (see "Parts pulled in at build time")</td></tr><tr><td>pdf</td><td>3.12.0</td><td>Apache 2.0</td><td>PDF files</td></tr><tr><td>printing</td><td>5.14.3</td><td>Apache 2.0</td><td>Print and share PDF</td></tr><tr><td>share_plus</td><td>13.3.1</td><td>BSD 3-Clause</td><td>Share files</td></tr><tr><td>file_selector</td><td>1.1.0</td><td>BSD 3-Clause</td><td>Choose and save files</td></tr><tr><td>image_picker</td><td>1.2.3</td><td>Apache 2.0 (parts BSD 3-Clause)</td><td>Choose the shop logo</td></tr><tr><td>collection</td><td>1.19.1</td><td>BSD 3-Clause</td><td>Comparing records</td></tr><tr><td>crypto</td><td>3.0.8</td><td>BSD 3-Clause</td><td>Checksums</td></tr><tr><td>package_info_plus</td><td>10.2.2</td><td>BSD 3-Clause</td><td>App version</td></tr><tr><td>web</td><td>1.1.1</td><td>BSD 3-Clause</td><td>Browser functions</td></tr></tbody></table></div>
+<h3 id="third-party-development-only">Development only</h3>
+<div class="table"><table><thead><tr><th>Package</th><th>Version</th><th>Licence</th></tr></thead><tbody><tr><td>flutter_test (SDK)</td><td>SDK</td><td>BSD 3-Clause (Flutter licence)</td></tr><tr><td>integration_test (SDK)</td><td>SDK</td><td>BSD 3-Clause (Flutter licence)</td></tr><tr><td>flutter_lints</td><td>6.0.0</td><td>BSD 3-Clause</td></tr><tr><td>timezone</td><td>0.11.2</td><td>BSD 2-Clause</td></tr><tr><td>yaml</td><td>3.1.4</td><td>MIT</td></tr><tr><td>image</td><td>4.8.0</td><td>MIT</td></tr></tbody></table></div>
+<h3 id="third-party-fonts-and-icons-bundled">Fonts and icons (bundled)</h3>
+<div class="table"><table><thead><tr><th>Part</th><th>Version</th><th>Licence</th><th>Where</th></tr></thead><tbody><tr><td>Inter</td><td>4.001</td><td>SIL OFL 1.1</td><td><code>assets/fonts/Inter-*.ttf</code></td></tr><tr><td>Noto Sans Arabic</td><td>2.012</td><td>SIL OFL 1.1</td><td><code>assets/fonts/NotoSansArabic.ttf</code></td></tr><tr><td>Noto Sans Hebrew</td><td>3.001</td><td>SIL OFL 1.1</td><td><code>assets/fonts/NotoSansHebrew.ttf</code></td></tr><tr><td>Material Symbols Rounded (only the icons in use)</td><td>2.960</td><td>Apache 2.0</td><td><code>assets/fonts/MaterialSymbolsRounded.ttf</code></td></tr></tbody></table></div>
+<p>The licence texts are in <code>assets/licences/</code>.</p>
+<h3 id="third-party-web-libraries-bundled">Web libraries (bundled)</h3>
+<div class="table"><table><thead><tr><th>Part</th><th>Version</th><th>Licence</th><th>Where</th></tr></thead><tbody><tr><td>Firebase JavaScript SDK</td><td>13.1.0</td><td>Apache 2.0</td><td><code>web/vendor/firebase/</code></td></tr><tr><td>zxing-wasm</td><td>3.1.8</td><td>MIT</td><td><code>web/vendor/zxing/</code></td></tr></tbody></table></div>
+<p>The zxing <code>.wasm</code> file contains the zxing-cpp library (Apache 2.0). Its licence text is in <code>web/vendor/zxing/LICENSE-zxing-cpp</code>.</p>
+<h3 id="third-party-parts-pulled-in-at-build-time">Parts pulled in at build time</h3>
+<p>These are not in the source code, but end up in built apps:</p>
+<ul><li>
+Google ML Kit barcode scanning on Android (through <code>mobile_scanner</code>). It is under Google's ML Kit terms (<a href="https://developers.google.com/ml-kit/terms">https://developers.google.com/ml-kit/terms</a>), not an open-source licence.
+</li><li>
+Native Firebase SDKs for Android and iOS, including the App Check providers. Their own Google licences and terms apply; they were not audited one by one.
+</li></ul>
+<p>Packages that the direct dependencies bring along are under BSD, MIT or Apache 2.0 licences (project audit of 148 packages, 2026-12-21; no GPL, LGPL or MPL). That audit did not cover the native parts above. The app shows licence texts under Settings &gt; About &gt; "Open-source licences".</p>
+<p>The logo and app icon in <code>branding/</code> were made for this project.</p></section><section><h2 id="ai-disclosure">AI disclosure</h2>
+<p>AI tools were used to make this item. Most of the code was written by AI agents (Claude and Codex) under the owner's direction and review. Part by part:</p>
+<ul><li>
+<strong>Source code</strong> (Flutter app, Firestore security rules, tools): mostly written by AI agents, Claude (Anthropic) and Codex (OpenAI), under the owner's direction and review.
+</li><li>
+<strong>Tests:</strong> written by AI agents (Claude and Codex) and run by AI agents. The automated unit and widget tests pass.
+</li><li>
+<strong>Code review:</strong> done mainly by AI agents. The owner decided the scope and accepted the results.
+</li><li>
+<strong>UI design:</strong> screen mockups made with Google Stitch from written prompts. The app screens were then built in Flutter code by AI agents and checked against the design by AI agents (Claude and Google Antigravity).
+</li><li>
+<strong>Documentation and item description:</strong> drafted by AI agents, under the owner's direction and review.
+</li><li>
+<strong>Logo and app icon:</strong> a simple geometric mark drawn by an AI coding assistant (Claude) as part of the code work. No AI image generator was used.
+</li><li>
+<strong>Preview images and screenshots:</strong> real screenshots of the app with made-up sample data. The 590x300 image is put together by a script from those screenshots and the icon. No AI image tools were used.
+</li><li>
+<strong>In the app:</strong> there are no AI features. The app calls no AI service.
+</li></ul></section><section><h2 id="changelog">Changelog</h2>
+<h3 id="changelog-1-0-0-2026-12-23">1.0.0 - 2026-12-23</h3>
+<p>First release.</p>
+<ul><li>
+Point of sale for Android, iOS and web that works offline and syncs with Firebase
+</li><li>
+Selling with barcode scan, discounts, taxes, split payments, parked sales and PDF receipts
+</li><li>
+Refunds, shifts and cash count, customers
+</li><li>
+Products with variants and categories, CSV import and export, stock levels and movements
+</li><li>
+Reports with CSV and PDF export
+</li><li>
+Owner, Manager and Cashier roles; staff join by shop code; remote device sign-out
+</li><li>
+Backup and restore
+</li><li>
+One configuration file for name, package id, colours, logo, currency and locale
+</li></ul></section></main></body></html>

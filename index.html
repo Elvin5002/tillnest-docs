@@ -16,7 +16,7 @@ th{background:var(--code)}
 main p img{width:200px;max-width:31%;margin:6px 8px 6px 0;border-radius:14px;border:1px solid var(--line);vertical-align:top}
 @media (max-width:800px){nav{position:static;width:auto;border:0;border-bottom:1px solid var(--line)}main{margin:0;padding:20px}}
 </style></head>
-<body><nav><h1>Tillnest</h1><p>Documentation, version 1.0.0</p><a href="#overview">Overview</a><a href="#documentation">Documentation</a><a class="sub" href="#documentation-1-requirements">1. Requirements</a><a class="sub" href="#documentation-2-installation">2. Installation</a><a class="sub" href="#documentation-3-firebase-setup">3. Firebase setup</a><a class="sub" href="#documentation-4-android-release-signing">4. Android release signing</a><a class="sub" href="#documentation-5-building">5. Building</a><a class="sub" href="#documentation-6-configuration-and-customization">6. Configuration and customization</a><a class="sub" href="#documentation-7-user-guide">7. User guide</a><a class="sub" href="#documentation-8-troubleshooting">8. Troubleshooting</a><a class="sub" href="#documentation-9-known-limits-of-version-1">9. Known limits of version 1</a><a href="#third-party">Third-party parts</a><a href="#ai-disclosure">AI disclosure</a><a href="#changelog">Changelog</a></nav>
+<body><nav><h1>Tillnest</h1><p>Documentation, version 1.0.0</p><a href="#overview">Overview</a><a href="#documentation">Documentation</a><a class="sub" href="#documentation-1-requirements">1. Requirements</a><a class="sub" href="#documentation-2-installation">2. Installation</a><a class="sub" href="#documentation-3-firebase-setup">3. Firebase setup</a><a class="sub" href="#documentation-4-android-release-signing">4. Android release signing</a><a class="sub" href="#documentation-5-building">5. Building</a><a class="sub" href="#documentation-6-configuration-and-customization">6. Configuration and customization</a><a class="sub" href="#documentation-7-user-guide">7. User guide</a><a class="sub" href="#documentation-8-troubleshooting">8. Troubleshooting</a><a class="sub" href="#documentation-9-known-limits-of-version-1">9. Known limits of version 1</a><a href="#third-party">Third-party parts</a><a href="#ai-disclosure">AI tools</a><a href="#changelog">Changelog</a></nav>
 <main><section><h2 id="overview">Tillnest</h2>
 <p>Offline-first point of sale for small shops on Android, iOS and the web. Flutter source code with Firebase as the only server.</p>
 <h3 id="overview-features">Features</h3>
@@ -286,25 +286,8 @@ Google ML Kit barcode scanning on Android (through <code>mobile_scanner</code>).
 Native Firebase SDKs for Android and iOS, including the App Check providers. Their own Google licences and terms apply; they were not audited one by one.
 </li></ul>
 <p>Packages that the direct dependencies bring along are under BSD, MIT or Apache 2.0 licences (project audit of 148 packages, 2026-12-21; no GPL, LGPL or MPL). That audit did not cover the native parts above. The app shows licence texts under Settings &gt; About &gt; "Open-source licences".</p>
-<p>The logo and app icon in <code>branding/</code> were made for this project.</p></section><section><h2 id="ai-disclosure">AI disclosure</h2>
-<p>AI tools were used to make this item. Most of the code was written by AI agents (Claude and Codex) under the owner's direction and review. Part by part:</p>
-<ul><li>
-<strong>Source code</strong> (Flutter app, Firestore security rules, tools): mostly written by AI agents, Claude (Anthropic) and Codex (OpenAI), under the owner's direction and review.
-</li><li>
-<strong>Tests:</strong> written by AI agents (Claude and Codex) and run by AI agents. The automated unit and widget tests pass.
-</li><li>
-<strong>Code review:</strong> done mainly by AI agents. The owner decided the scope and accepted the results.
-</li><li>
-<strong>UI design:</strong> screen mockups made with Google Stitch from written prompts. The app screens were then built in Flutter code by AI agents and checked against the design by AI agents (Claude and Google Antigravity).
-</li><li>
-<strong>Documentation and item description:</strong> drafted by AI agents, under the owner's direction and review.
-</li><li>
-<strong>Logo and app icon:</strong> a simple geometric mark drawn by an AI coding assistant (Claude) as part of the code work. No AI image generator was used.
-</li><li>
-<strong>Preview images and screenshots:</strong> real screenshots of the app with made-up sample data. The 590x300 image is put together by a script from those screenshots and the icon. No AI image tools were used.
-</li><li>
-<strong>In the app:</strong> there are no AI features. The app calls no AI service.
-</li></ul></section><section><h2 id="changelog">Changelog</h2>
+<p>The logo and app icon in <code>branding/</code> were made for this project.</p></section><section><h2 id="ai-disclosure">AI tools</h2>
+<p>AI tools (Claude and Codex) were used for most of the source code, tests and documentation, and for the logo. Screen mockups were made with Google Stitch. The author set the requirements and accepted the results. Screenshots are real, and the app itself has no AI features.</p></section><section><h2 id="changelog">Changelog</h2>
 <h3 id="changelog-1-0-0-2026-12-23">1.0.0 - 2026-12-23</h3>
 <p>First release.</p>
 <ul><li>
